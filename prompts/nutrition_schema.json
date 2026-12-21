@@ -1,0 +1,58 @@
+{
+  "type": "OBJECT",
+  "properties": {
+    "items": {
+      "type": "ARRAY",
+      "description": "Parsed food items from the meal log",
+      "items": {
+        "type": "OBJECT",
+        "properties": {
+          "name": {
+            "type": "STRING",
+            "description": "Clean human-readable food name, e.g. Chicken Breast or Toor Dal"
+          },
+          "canonical_key": {
+            "type": "STRING",
+            "description": "Normalized lowercase cache key formatted as <food_name>|<prep_state>, e.g. chicken breast|cooked"
+          },
+          "weight_g": {
+            "type": "NUMBER",
+            "description": "Estimated or specified edible weight in grams"
+          },
+          "kcal_per_100g": {
+            "type": "NUMBER",
+            "description": "Calories in kcal per 100 grams for the given prep_state"
+          },
+          "protein_per_100g": {
+            "type": "NUMBER",
+            "description": "Protein in grams per 100 grams for the given prep_state"
+          },
+          "prep_state": {
+            "type": "STRING",
+            "description": "Short preparation state such as cooked, raw, boiled, grilled, fried, dry, packaged"
+          },
+          "assumption_note": {
+            "type": "STRING",
+            "description": "Short transparent note explaining prep state, oil, or unit conversion assumptions"
+          },
+          "confidence": {
+            "type": "STRING",
+            "enum": ["high", "medium", "low"],
+            "description": "Confidence level for this nutritional estimate"
+          }
+        },
+        "required": [
+          "name",
+          "canonical_key",
+          "weight_g",
+          "kcal_per_100g",
+          "protein_per_100g",
+          "prep_state",
+          "assumption_note",
+          "confidence"
+        ]
+      }
+    }
+  },
+  "required": ["items"]
+}
