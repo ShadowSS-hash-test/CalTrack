@@ -13,4 +13,6 @@
 .externalNativeBuild
 .cxx
 .kotlin
+/dist
+*.apk
 local.properties
