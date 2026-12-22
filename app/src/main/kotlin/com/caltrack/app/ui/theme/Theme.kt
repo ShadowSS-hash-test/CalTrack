@@ -1,9 +1,7 @@
 package com.caltrack.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -14,75 +12,76 @@ import androidx.compose.ui.graphics.Color
 data class MacroColors(
   val calorie: Color,
   val calorieContainer: Color,
+  val calorieBorder: Color,
   val protein: Color,
   val proteinContainer: Color,
+  val proteinBorder: Color,
+  val elevatedSurface: Color,
 )
 
 val LocalMacroColors = staticCompositionLocalOf {
   MacroColors(
-    calorie = CalorieAccentLight,
-    calorieContainer = CalorieContainerLight,
-    protein = ProteinAccentLight,
-    proteinContainer = ProteinContainerLight,
+    calorie = SolarEmber,
+    calorieContainer = SolarEmberContainer,
+    calorieBorder = SolarEmberBorder,
+    protein = ElectricMint,
+    proteinContainer = ElectricMintContainer,
+    proteinBorder = ElectricMintBorder,
+    elevatedSurface = GraphiteElevated,
   )
 }
 
-private val LightColorScheme =
-  lightColorScheme(
-    primary = PrimaryLight,
-    onPrimary = OnPrimaryLight,
-    primaryContainer = PrimaryContainerLight,
-    onPrimaryContainer = OnPrimaryContainerLight,
-    secondary = SecondaryLight,
-    background = BackgroundLight,
-    onBackground = OnSurfaceLight,
-    surface = SurfaceLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    outlineVariant = OutlineVariantLight,
-  )
-
-private val DarkColorScheme =
+private val CalTrackDarkColorScheme =
   darkColorScheme(
-    primary = PrimaryDark,
-    onPrimary = OnPrimaryDark,
-    primaryContainer = PrimaryContainerDark,
-    onPrimaryContainer = OnPrimaryContainerDark,
-    secondary = SecondaryDark,
-    background = BackgroundDark,
-    onBackground = OnSurfaceDark,
-    surface = SurfaceDark,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnSurfaceVariantDark,
-    outlineVariant = OutlineVariantDark,
+    primary = ElectricMint,
+    onPrimary = OnElectricMint,
+    primaryContainer = ElectricMintContainer,
+    onPrimaryContainer = ElectricMint,
+    secondary = SkyAccent,
+    onSecondary = Color(0xFF061E33),
+    secondaryContainer = Color(0xFF12263A),
+    onSecondaryContainer = SkyAccent,
+    tertiary = SolarEmber,
+    onTertiary = Color(0xFF2B0F04),
+    tertiaryContainer = SolarEmberContainer,
+    onTertiaryContainer = SolarEmber,
+    background = ObsidianCanvas,
+    onBackground = IceWhite,
+    surface = CarbonSurface,
+    onSurface = IceWhite,
+    surfaceVariant = GraphiteElevated,
+    onSurfaceVariant = CoolSlate,
+    surfaceContainerLowest = ObsidianCanvas,
+    surfaceContainerLow = CarbonSurface,
+    surfaceContainer = CarbonSurface,
+    surfaceContainerHigh = GraphiteElevated,
+    surfaceContainerHighest = Color(0xFF222B3A),
+    outline = MutedSlate,
+    outlineVariant = SteelBorder,
+    error = RoseError,
+    onError = Color(0xFF33060C),
+    errorContainer = RoseErrorContainer,
+    onErrorContainer = OnRoseErrorContainer,
   )
 
 @Composable
-fun CalTrackTheme(
-  darkTheme: Boolean = isSystemInDarkTheme(),
-  content: @Composable () -> Unit,
-) {
-  val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+fun CalTrackTheme(content: @Composable () -> Unit) {
   val macroColors =
-    if (darkTheme) {
-      MacroColors(
-        calorie = CalorieAccentDark,
-        calorieContainer = CalorieContainerDark,
-        protein = ProteinAccentDark,
-        proteinContainer = ProteinContainerDark,
-      )
-    } else {
-      MacroColors(
-        calorie = CalorieAccentLight,
-        calorieContainer = CalorieContainerLight,
-        protein = ProteinAccentLight,
-        proteinContainer = ProteinContainerLight,
-      )
-    }
+    MacroColors(
+      calorie = SolarEmber,
+      calorieContainer = SolarEmberContainer,
+      calorieBorder = SolarEmberBorder,
+      protein = ElectricMint,
+      proteinContainer = ElectricMintContainer,
+      proteinBorder = ElectricMintBorder,
+      elevatedSurface = GraphiteElevated,
+    )
 
   CompositionLocalProvider(LocalMacroColors provides macroColors) {
-    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+    MaterialTheme(
+      colorScheme = CalTrackDarkColorScheme,
+      typography = Typography,
+      content = content,
+    )
   }
 }

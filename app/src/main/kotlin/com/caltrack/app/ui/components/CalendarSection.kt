@@ -20,12 +20,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,9 +80,9 @@ fun CalendarHeaderSection(
     modifier = modifier.fillMaxWidth(),
     color = MaterialTheme.colorScheme.surface,
     tonalElevation = 0.dp,
-    shadowElevation = 1.dp,
   ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+      Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
       // Top navigation row
       Row(
         modifier = Modifier.fillMaxWidth(),
@@ -93,16 +93,11 @@ fun CalendarHeaderSection(
           modifier =
             Modifier.clip(RoundedCornerShape(10.dp))
               .clickable(onClick = onToggleExpand)
-              .padding(horizontal = 6.dp, vertical = 4.dp),
+              .padding(horizontal = 4.dp, vertical = 4.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Icon(
-            imageVector = Icons.Rounded.CalendarMonth,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
-          )
-          Spacer(modifier = Modifier.width(6.dp))
+          CalTrackLogoMark(size = 24.dp)
+          Spacer(modifier = Modifier.width(8.dp))
           Text(
             text = visibleMonth.format(MONTH_YEAR_FMT),
             style = MaterialTheme.typography.titleLarge,
@@ -192,6 +187,8 @@ fun CalendarHeaderSection(
           )
         }
       }
+      }
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.75.dp)
     }
   }
 }

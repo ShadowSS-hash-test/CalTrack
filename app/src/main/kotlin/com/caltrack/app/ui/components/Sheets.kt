@@ -93,7 +93,11 @@ fun EditItemSheet(
   val previewProtein = NutritionMath.calculateProtein(weight, protein100)
   val canSave = name.isNotBlank() && weight > 0.0 && kcal100 >= 0.0 && protein100 >= 0.0
 
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    sheetState = sheetState,
+    containerColor = MaterialTheme.colorScheme.surface,
+  ) {
     Column(
       modifier =
         Modifier.fillMaxWidth()
@@ -285,7 +289,11 @@ fun ManualEntrySheet(
   val previewProtein = NutritionMath.calculateProtein(weight, resolvedProtein100.coerceAtLeast(0.0))
   val canSave = name.isNotBlank() && weight > 0.0 && resolvedKcal100 >= 0.0 && resolvedProtein100 >= 0.0
 
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    sheetState = sheetState,
+    containerColor = MaterialTheme.colorScheme.surface,
+  ) {
     Column(
       modifier =
         Modifier.fillMaxWidth()
@@ -435,7 +443,11 @@ fun SettingsSheet(
       }
     }
 
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    sheetState = sheetState,
+    containerColor = MaterialTheme.colorScheme.surface,
+  ) {
     Column(
       modifier =
         Modifier.fillMaxWidth()

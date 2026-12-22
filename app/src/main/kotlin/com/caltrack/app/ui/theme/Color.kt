@@ -2,39 +2,29 @@ package com.caltrack.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Macro semantic accents
-val CalorieAccentLight = Color(0xFFD95B26)
-val CalorieContainerLight = Color(0xFFFFEDE5)
-val ProteinAccentLight = Color(0xFF0E7C61)
-val ProteinContainerLight = Color(0xFFE0F5EE)
+// Dark-mode-first layered obsidian & carbon palette
+val ObsidianCanvas = Color(0xFF0A0C10)
+val CarbonSurface = Color(0xFF12161E)
+val GraphiteElevated = Color(0xFF1A212D)
+val SteelBorder = Color(0xFF273142)
+val SteelBorderSubtle = Color(0xFF1E2634)
 
-val CalorieAccentDark = Color(0xFFFFA074)
-val CalorieContainerDark = Color(0xFF3E2216)
-val ProteinAccentDark = Color(0xFF5CE0B8)
-val ProteinContainerDark = Color(0xFF10382C)
+// High-contrast crisp text hierarchy
+val IceWhite = Color(0xFFF3F6FA)
+val CoolSlate = Color(0xFF8B98AE)
+val MutedSlate = Color(0xFF606D82)
 
-// Light neutral palette
-val PrimaryLight = Color(0xFF125B50)
-val OnPrimaryLight = Color(0xFFFFFFFF)
-val PrimaryContainerLight = Color(0xFFCFF3EA)
-val OnPrimaryContainerLight = Color(0xFF062E28)
-val SecondaryLight = Color(0xFF4B635E)
-val BackgroundLight = Color(0xFFF6F7F8)
-val SurfaceLight = Color(0xFFFFFFFF)
-val SurfaceVariantLight = Color(0xFFEBEEF0)
-val OnSurfaceLight = Color(0xFF14181B)
-val OnSurfaceVariantLight = Color(0xFF566068)
-val OutlineVariantLight = Color(0xFFDFE4E8)
+// Signature brand & macro accents designed specifically for dark mode
+val ElectricMint = Color(0xFF2EE6A6)
+val OnElectricMint = Color(0xFF042419)
+val ElectricMintContainer = Color(0xFF102A23)
+val ElectricMintBorder = Color(0xFF1F5445)
 
-// Dark neutral palette
-val PrimaryDark = Color(0xFF5CE0B8)
-val OnPrimaryDark = Color(0xFF052B23)
-val PrimaryContainerDark = Color(0xFF13453B)
-val OnPrimaryContainerDark = Color(0xFFCFF3EA)
-val SecondaryDark = Color(0xFFB3CCC5)
-val BackgroundDark = Color(0xFF0F1316)
-val SurfaceDark = Color(0xFF171C20)
-val SurfaceVariantDark = Color(0xFF22292E)
-val OnSurfaceDark = Color(0xFFEDF1F4)
-val OnSurfaceVariantDark = Color(0xFF99A4AD)
-val OutlineVariantDark = Color(0xFF2B343B)
+val SolarEmber = Color(0xFFFF7A45)
+val SolarEmberContainer = Color(0xFF251510)
+val SolarEmberBorder = Color(0xFF572E1F)
+
+val SkyAccent = Color(0xFF5AB2FF)
+val RoseError = Color(0xFFFF6B7A)
+val RoseErrorContainer = Color(0xFF2E1418)
+val OnRoseErrorContainer = Color(0xFFFFD6DA)

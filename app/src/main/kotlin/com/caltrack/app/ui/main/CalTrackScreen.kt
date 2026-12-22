@@ -26,11 +26,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -63,6 +65,7 @@ import com.caltrack.app.data.local.MealStatus
 import com.caltrack.app.data.local.MealWithItems
 import com.caltrack.app.data.nutrition.NutritionMath
 import com.caltrack.app.ui.components.CalendarHeaderSection
+import com.caltrack.app.ui.components.CalTrackLogoMark
 import com.caltrack.app.ui.components.EditItemSheet
 import com.caltrack.app.ui.components.ManualEntrySheet
 import com.caltrack.app.ui.components.MealCard
@@ -423,32 +426,44 @@ private fun DayTotalsCard(
 
     Row(
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       // Calories Card
       Surface(
         modifier = Modifier.weight(1f),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = macroColors.calorieContainer,
+        border = BorderStroke(1.dp, macroColors.calorieBorder),
       ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-          Text(
-            text = "CALORIES",
-            style = MaterialTheme.typography.labelSmall,
-            color = macroColors.calorie.copy(alpha = 0.85f),
-          )
-          Spacer(modifier = Modifier.height(4.dp))
-          Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.LocalFireDepartment,
+              contentDescription = null,
+              tint = macroColors.calorie,
+              modifier = Modifier.size(15.dp),
+            )
+            Text(
+              text = "CALORIES",
+              style = MaterialTheme.typography.labelSmall,
+              color = macroColors.calorie,
+            )
+          }
+          Spacer(modifier = Modifier.height(6.dp))
+          Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(
               text = totalCalories.toString(),
-              style = MaterialTheme.typography.headlineSmall,
-              color = macroColors.calorie,
+              style = MaterialTheme.typography.displaySmall,
+              color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
               text = "kcal",
               style = MaterialTheme.typography.labelMedium,
-              color = macroColors.calorie.copy(alpha = 0.85f),
-              modifier = Modifier.padding(bottom = 3.dp),
+              color = macroColors.calorie,
+              modifier = Modifier.padding(bottom = 4.dp),
             )
           }
         }
@@ -457,27 +472,39 @@ private fun DayTotalsCard(
       // Protein Card
       Surface(
         modifier = Modifier.weight(1f),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = macroColors.proteinContainer,
+        border = BorderStroke(1.dp, macroColors.proteinBorder),
       ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-          Text(
-            text = "PROTEIN",
-            style = MaterialTheme.typography.labelSmall,
-            color = macroColors.protein.copy(alpha = 0.85f),
-          )
-          Spacer(modifier = Modifier.height(4.dp))
-          Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.Bolt,
+              contentDescription = null,
+              tint = macroColors.protein,
+              modifier = Modifier.size(15.dp),
+            )
+            Text(
+              text = "PROTEIN",
+              style = MaterialTheme.typography.labelSmall,
+              color = macroColors.protein,
+            )
+          }
+          Spacer(modifier = Modifier.height(6.dp))
+          Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(
               text = NutritionMath.formatProtein(totalProteinGrams).removeSuffix("g"),
-              style = MaterialTheme.typography.headlineSmall,
-              color = macroColors.protein,
+              style = MaterialTheme.typography.displaySmall,
+              color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
               text = "grams",
               style = MaterialTheme.typography.labelMedium,
-              color = macroColors.protein.copy(alpha = 0.85f),
-              modifier = Modifier.padding(bottom = 3.dp),
+              color = macroColors.protein,
+              modifier = Modifier.padding(bottom = 4.dp),
             )
           }
         }
@@ -491,23 +518,18 @@ private fun EmptyDayPlaceholder(modifier: Modifier = Modifier) {
   Column(
     modifier = modifier.padding(horizontal = 24.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    Icon(
-      imageVector = Icons.Rounded.Restaurant,
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-      modifier = Modifier.size(36.dp),
-    )
+    CalTrackLogoMark(size = 64.dp)
     Text(
       text = "No meals logged yet",
       style = MaterialTheme.typography.titleMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      color = MaterialTheme.colorScheme.onSurface,
     )
     Text(
       text = "Type a meal below like \"200g chicken breast, 150g rice, 1 bowl dal\" — cooked weight is assumed unless you write raw.",
       style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
     )
   }
@@ -524,16 +546,17 @@ private fun QuickLogBottomBar(
 ) {
   Surface(
     color = MaterialTheme.colorScheme.surface,
-    tonalElevation = 2.dp,
-    shadowElevation = 6.dp,
+    tonalElevation = 0.dp,
   ) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .navigationBarsPadding()
-          .imePadding()
-          .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.75.dp)
+      Column(
+        modifier =
+          Modifier.fillMaxWidth()
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+      ) {
       // Quick food suggestion chips
       AnimatedVisibility(visible = suggestions.isNotEmpty()) {
         LazyRow(
@@ -544,7 +567,8 @@ private fun QuickLogBottomBar(
             Surface(
               onClick = { onApplySuggestion(food) },
               shape = RoundedCornerShape(10.dp),
-              color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+              color = MaterialTheme.colorScheme.surfaceVariant,
+              border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
               Text(
                 text = food.displayName,
@@ -562,15 +586,20 @@ private fun QuickLogBottomBar(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        IconButton(
+        Surface(
           onClick = onOpenManualAdd,
-          modifier = Modifier.size(44.dp),
+          shape = CircleShape,
+          color = MaterialTheme.colorScheme.surfaceVariant,
+          border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
+          modifier = Modifier.size(46.dp),
         ) {
-          Icon(
-            imageVector = Icons.Rounded.Add,
-            contentDescription = "Manual macro entry",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+          androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.Rounded.Add,
+              contentDescription = "Manual macro entry",
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
         }
 
         OutlinedTextField(
@@ -580,16 +609,19 @@ private fun QuickLogBottomBar(
             Text(
               text = "e.g. 200g chicken breast, 150g rice",
               style = MaterialTheme.typography.bodyLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
             )
           },
           maxLines = 3,
-          shape = RoundedCornerShape(18.dp),
+          shape = RoundedCornerShape(20.dp),
           colors =
             OutlinedTextFieldDefaults.colors(
-              focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-              unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+              focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+              unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
               focusedBorderColor = MaterialTheme.colorScheme.primary,
               unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+              focusedTextColor = MaterialTheme.colorScheme.onSurface,
+              unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             ),
           keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
           keyboardActions = KeyboardActions(onSend = { if (inputText.isNotBlank()) onSubmit() }),
@@ -604,6 +636,8 @@ private fun QuickLogBottomBar(
             IconButtonDefaults.filledIconButtonColors(
               containerColor = MaterialTheme.colorScheme.primary,
               contentColor = MaterialTheme.colorScheme.onPrimary,
+              disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+              disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
             ),
           modifier = Modifier.size(46.dp),
         ) {
@@ -612,6 +646,7 @@ private fun QuickLogBottomBar(
             contentDescription = "Log meal",
           )
         }
+      }
       }
     }
   }
