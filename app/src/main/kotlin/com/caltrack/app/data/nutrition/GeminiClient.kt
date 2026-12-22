@@ -1,8 +1,13 @@
 package com.caltrack.app.data.nutrition
 
 import android.content.res.AssetManager
+import android.util.Log
 import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -128,12 +133,14 @@ class GeminiClient(
   private val assets: AssetManager,
   private val httpClient: OkHttpClient =
     OkHttpClient.Builder()
-      .connectTimeout(15, TimeUnit.SECONDS)
-      .readTimeout(30, TimeUnit.SECONDS)
-      .writeTimeout(15, TimeUnit.SECONDS)
+      .connectTimeout(20, TimeUnit.SECONDS)
+      .readTimeout(90, TimeUnit.SECONDS)
+      .writeTimeout(20, TimeUnit.SECONDS)
+      .retryOnConnectionFailure(true)
       .build(),
 ) {
   companion object {
+    private const val TAG = "CalTrackGemini"
     private const val BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
     private const val PROMPT_ASSET = "nutrition_prompt.txt"
     private const val SCHEMA_ASSET = "nutrition_schema.json"
@@ -161,7 +168,9 @@ class GeminiClient(
         return@withContext GeminiResult.InvalidApiKey("Add your Gemini API key in Settings first.")
       }
 
-      val sanitizedModel = modelId.trim().removePrefix("models/")
+      val sanitizedModel =
+        modelId.replace(Regex("[\\r\\n\\s]+"), "").removePrefix("models/")
+      val sanitizedKey = apiKey.replace(Regex("[\\r\\n]+"), "").trim()
       val url = "$BASE_URL/$sanitizedModel:generateContent"
 
       val requestPayload = buildJsonObject {
@@ -207,7 +216,7 @@ class GeminiClient(
       val request =
         Request.Builder()
           .url(url)
-          .addHeader("x-goog-api-key", apiKey.trim())
+          .addHeader("x-goog-api-key", sanitizedKey)
           .addHeader("Content-Type", "application/json")
           .post(requestPayload.toString().toRequestBody(JSON_MEDIA_TYPE))
           .build()
@@ -235,10 +244,25 @@ class GeminiClient(
             }
           }
         }
+      } catch (e: SocketTimeoutException) {
+        Log.e(TAG, "Gemini request timed out", e)
+        GeminiResult.NetworkError("Request timed out waiting for Gemini. Tap Retry.")
+      } catch (e: UnknownHostException) {
+        Log.e(TAG, "DNS lookup failed for Gemini", e)
+        GeminiResult.NetworkError("Couldn't reach Gemini (DNS error). Check Wi-Fi/VPN and tap Retry.")
+      } catch (e: SSLException) {
+        Log.e(TAG, "TLS/SSL error calling Gemini", e)
+        GeminiResult.NetworkError("Secure connection error (${e.message ?: "TLS failed"}). Tap Retry.")
+      } catch (e: ConnectException) {
+        Log.e(TAG, "Connection refused/failed for Gemini", e)
+        GeminiResult.NetworkError("Could not connect to Gemini (${e.message ?: "connection failed"}). Tap Retry.")
       } catch (e: IOException) {
-        GeminiResult.NetworkError("Network unavailable. Meal saved — tap Retry when back online.")
+        Log.e(TAG, "I/O error calling Gemini", e)
+        val detail = e.message?.take(120) ?: e.javaClass.simpleName
+        GeminiResult.NetworkError("Connection dropped ($detail). Tap Retry.")
       } catch (e: Exception) {
-        GeminiResult.NetworkError("Request failed: ${e.message ?: "unknown error"}")
+        Log.e(TAG, "Unexpected error calling Gemini", e)
+        GeminiResult.NetworkError("Request failed: ${e.message ?: e.javaClass.simpleName}")
       }
     }
 }
