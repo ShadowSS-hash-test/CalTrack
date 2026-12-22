@@ -1,5 +1,6 @@
 package com.caltrack.app.data
 
+import com.caltrack.app.BuildConfig
 import com.caltrack.app.data.local.CalTrackDao
 import com.caltrack.app.data.local.FoodCacheEntity
 import com.caltrack.app.data.local.ItemSource
@@ -13,6 +14,11 @@ import com.caltrack.app.data.nutrition.LocalMealParser
 import com.caltrack.app.data.nutrition.NutritionMath
 import com.caltrack.app.data.prefs.AppSettings
 import com.caltrack.app.data.prefs.SettingsStore
+import com.caltrack.app.data.update.AppUpdater
+import com.caltrack.app.data.update.InstallLaunchResult
+import com.caltrack.app.data.update.ReleaseInfo
+import com.caltrack.app.data.update.UpdateCheckResult
+import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +39,7 @@ class CalTrackRepository(
   private val dao: CalTrackDao,
   private val settingsStore: SettingsStore,
   private val geminiClient: GeminiClient,
+  private val appUpdater: AppUpdater,
 ) {
   private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -426,4 +433,26 @@ class CalTrackRepository(
   suspend fun saveModelId(modelId: String) = settingsStore.saveModelId(modelId)
 
   suspend fun resetDailyApiCounter() = settingsStore.resetDailyApiCalls()
+
+  // --- App Updates ---
+
+  fun currentAppVersion(): String = BuildConfig.VERSION_NAME
+
+  suspend fun shouldAutoCheckUpdatesToday(): Boolean = settingsStore.shouldAutoCheckUpdatesToday()
+
+  suspend fun checkForUpdates(): UpdateCheckResult {
+    val result = appUpdater.checkForUpdate(BuildConfig.VERSION_NAME)
+    if (result !is UpdateCheckResult.Error) {
+      settingsStore.markUpdateCheckedToday()
+    }
+    return result
+  }
+
+  suspend fun downloadUpdateApk(
+    release: ReleaseInfo,
+    onProgress: (Float) -> Unit,
+  ): Result<File> = appUpdater.downloadApk(release, onProgress)
+
+  fun launchUpdateInstaller(apkFile: File): InstallLaunchResult =
+    appUpdater.launchApkInstaller(apkFile)
 }

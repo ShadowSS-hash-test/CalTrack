@@ -26,12 +26,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -69,6 +72,7 @@ import com.caltrack.app.ui.theme.LocalMacroColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private val DAY_HEADER_FMT = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
 
@@ -98,6 +102,8 @@ fun CalTrackScreen(viewModel: CalTrackViewModel) {
     onResolveFailedManually = { resolvingFailedMeal = it },
     onRepeatMeal = viewModel::relogMealToSelectedDate,
     onDeleteMeal = viewModel::deleteMeal,
+    onDownloadAndInstallUpdate = viewModel::downloadAndInstallUpdate,
+    onDismissUpdateBanner = viewModel::dismissUpdateBanner,
   )
 
   editingItem?.let { item ->
@@ -141,11 +147,15 @@ fun CalTrackScreen(viewModel: CalTrackViewModel) {
     SettingsSheet(
       settings = state.settings,
       foodCache = state.foodCache,
+      appVersion = state.appVersion,
+      updateState = state.updateState,
       onDismiss = { showSettings = false },
       onSaveApiKey = viewModel::saveApiKey,
       onSaveModelId = viewModel::saveModelId,
       onResetQuota = viewModel::resetDailyApiCounter,
       onDeleteCachedFood = viewModel::deleteFoodCache,
+      onCheckForUpdates = viewModel::checkForUpdatesManually,
+      onDownloadAndInstallUpdate = viewModel::downloadAndInstallUpdate,
     )
   }
 }
@@ -168,6 +178,8 @@ fun CalTrackScreenContent(
   onResolveFailedManually: (MealWithItems) -> Unit,
   onRepeatMeal: (MealWithItems) -> Unit,
   onDeleteMeal: (Long) -> Unit,
+  onDownloadAndInstallUpdate: () -> Unit,
+  onDismissUpdateBanner: () -> Unit,
 ) {
   val today = LocalDate.now()
   val dateLabel =
@@ -225,6 +237,22 @@ fun CalTrackScreenContent(
         )
       }
 
+      // Subtle update banner when a newer version is available or downloading
+      val updateState = state.updateState
+      val showUpdateBanner =
+        (updateState is UpdateUiState.Available && !updateState.bannerDismissed) ||
+          updateState is UpdateUiState.Downloading ||
+          updateState is UpdateUiState.ReadyToInstall
+      if (showUpdateBanner) {
+        item(key = "update_banner") {
+          UpdateAvailableBanner(
+            updateState = updateState,
+            onAction = onDownloadAndInstallUpdate,
+            onDismiss = onDismissUpdateBanner,
+          )
+        }
+      }
+
       // Helpful API Key Setup Banner when no key is set yet
       if (!state.settings.hasApiKey) {
         item(key = "api_key_banner") {
@@ -279,6 +307,88 @@ fun CalTrackScreenContent(
             onDeleteMeal = { onDeleteMeal(mealWithItems.meal.id) },
           )
         }
+      }
+    }
+  }
+}
+
+@Composable
+private fun UpdateAvailableBanner(
+  updateState: UpdateUiState,
+  onAction: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  Surface(
+    shape = RoundedCornerShape(14.dp),
+    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Row(
+          modifier = Modifier.weight(1f),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Icon(
+            Icons.Rounded.SystemUpdateAlt,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp),
+          )
+          val text =
+            when (updateState) {
+              is UpdateUiState.Available -> "Update available (v${updateState.release.versionName})"
+              is UpdateUiState.Downloading ->
+                "Downloading v${updateState.release.versionName}... ${(updateState.progress * 100f).roundToInt()}%"
+              is UpdateUiState.ReadyToInstall ->
+                if (updateState.needsPermissionHint) "Allow installs in Settings, then tap Install"
+                else "Update ready (v${updateState.release.versionName})"
+              else -> ""
+            }
+          Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+          )
+        }
+
+        when (updateState) {
+          is UpdateUiState.Available -> {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              TextButton(onClick = onAction) {
+                Text("Update", fontWeight = FontWeight.SemiBold)
+              }
+              IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
+                Icon(
+                  Icons.Rounded.Close,
+                  contentDescription = "Dismiss update banner",
+                  modifier = Modifier.size(16.dp),
+                )
+              }
+            }
+          }
+          is UpdateUiState.ReadyToInstall -> {
+            TextButton(onClick = onAction) {
+              Text("Install", fontWeight = FontWeight.SemiBold)
+            }
+          }
+          else -> Unit
+        }
+      }
+
+      if (updateState is UpdateUiState.Downloading) {
+        LinearProgressIndicator(
+          progress = { updateState.progress },
+          modifier = Modifier.fillMaxWidth().height(5.dp),
+        )
       }
     }
   }
@@ -588,6 +698,8 @@ private fun CalTrackScreenPreview() {
       onResolveFailedManually = {},
       onRepeatMeal = {},
       onDeleteMeal = {},
+      onDownloadAndInstallUpdate = {},
+      onDismissUpdateBanner = {},
     )
   }
 }

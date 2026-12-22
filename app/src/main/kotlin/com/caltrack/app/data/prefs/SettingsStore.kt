@@ -35,6 +35,7 @@ class SettingsStore(private val context: Context) {
     private val KEY_MODEL_ID = stringPreferencesKey("gemini_model_id")
     private val KEY_DAILY_API_COUNT = intPreferencesKey("daily_api_count")
     private val KEY_DAILY_API_DATE = stringPreferencesKey("daily_api_date_iso")
+    private val KEY_LAST_UPDATE_CHECK_DATE = stringPreferencesKey("last_update_check_date_iso")
   }
 
   val settingsFlow: Flow<AppSettings> =
@@ -80,6 +81,19 @@ class SettingsStore(private val context: Context) {
     context.calTrackDataStore.edit { prefs ->
       prefs[KEY_DAILY_API_DATE] = todayIso
       prefs[KEY_DAILY_API_COUNT] = 0
+    }
+  }
+
+  suspend fun shouldAutoCheckUpdatesToday(): Boolean {
+    val todayIso = LocalDate.now().toString()
+    val prefs = context.calTrackDataStore.data.first()
+    return prefs[KEY_LAST_UPDATE_CHECK_DATE] != todayIso
+  }
+
+  suspend fun markUpdateCheckedToday() {
+    val todayIso = LocalDate.now().toString()
+    context.calTrackDataStore.edit { prefs ->
+      prefs[KEY_LAST_UPDATE_CHECK_DATE] = todayIso
     }
   }
 }

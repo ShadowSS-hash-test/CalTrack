@@ -5,6 +5,7 @@ import com.caltrack.app.data.CalTrackRepository
 import com.caltrack.app.data.local.CalTrackDatabase
 import com.caltrack.app.data.nutrition.GeminiClient
 import com.caltrack.app.data.prefs.SettingsStore
+import com.caltrack.app.data.update.AppUpdater
 
 class CalTrackApplication : Application() {
 
@@ -16,6 +17,7 @@ class CalTrackApplication : Application() {
     val database = CalTrackDatabase.getInstance(this)
     val settingsStore = SettingsStore(this)
     val geminiClient = GeminiClient(assets)
-    repository = CalTrackRepository(database.dao(), settingsStore, geminiClient)
+    val appUpdater = AppUpdater(this, BuildConfig.GITHUB_REPO)
+    repository = CalTrackRepository(database.dao(), settingsStore, geminiClient, appUpdater)
   }
 }

@@ -24,9 +24,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -58,7 +60,9 @@ import com.caltrack.app.data.local.FoodCacheEntity
 import com.caltrack.app.data.local.MealItemEntity
 import com.caltrack.app.data.nutrition.NutritionMath
 import com.caltrack.app.data.prefs.AppSettings
+import com.caltrack.app.ui.main.UpdateUiState
 import com.caltrack.app.ui.theme.LocalMacroColors
+import kotlin.math.roundToInt
 import java.util.Locale
 
 private val PREP_OPTIONS = listOf("cooked", "raw", "boiled", "grilled", "dry", "packaged")
@@ -404,11 +408,15 @@ fun ManualEntrySheet(
 fun SettingsSheet(
   settings: AppSettings,
   foodCache: List<FoodCacheEntity>,
+  appVersion: String,
+  updateState: UpdateUiState,
   onDismiss: () -> Unit,
   onSaveApiKey: (String) -> Unit,
   onSaveModelId: (String) -> Unit,
   onResetQuota: () -> Unit,
   onDeleteCachedFood: (String) -> Unit,
+  onCheckForUpdates: () -> Unit,
+  onDownloadAndInstallUpdate: () -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   val macroColors = LocalMacroColors.current
@@ -595,6 +603,128 @@ fun SettingsSheet(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+        }
+      }
+
+      HorizontalDivider()
+
+      // App Updates
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column {
+            Text("App Updates", style = MaterialTheme.typography.titleMedium)
+            Text(
+              "Current version: v$appVersion",
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+
+          OutlinedButton(
+            onClick = onCheckForUpdates,
+            enabled =
+              updateState !is UpdateUiState.Checking && updateState !is UpdateUiState.Downloading,
+            shape = RoundedCornerShape(10.dp),
+          ) {
+            if (updateState is UpdateUiState.Checking) {
+              CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+              Spacer(modifier = Modifier.width(8.dp))
+              Text("Checking...")
+            } else {
+              Text("Check for updates")
+            }
+          }
+        }
+
+        when (updateState) {
+          is UpdateUiState.UpToDate -> {
+            Text(
+              "You're up to date.",
+              style = MaterialTheme.typography.bodyMedium,
+              color = macroColors.protein,
+            )
+          }
+          is UpdateUiState.Error -> {
+            Text(
+              updateState.message,
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
+          is UpdateUiState.Available -> {
+            Surface(
+              shape = RoundedCornerShape(12.dp),
+              color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+            ) {
+              Column(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+              ) {
+                Text(
+                  "New version available: v${updateState.release.versionName}",
+                  style = MaterialTheme.typography.titleMedium,
+                  color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                if (updateState.release.releaseNotes.isNotBlank()) {
+                  Text(
+                    updateState.release.releaseNotes,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    maxLines = 4,
+                  )
+                }
+                Button(
+                  onClick = onDownloadAndInstallUpdate,
+                  shape = RoundedCornerShape(10.dp),
+                  modifier = Modifier.fillMaxWidth(),
+                ) {
+                  Icon(
+                    Icons.Rounded.SystemUpdateAlt,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                  )
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Text("Download & Install")
+                }
+              }
+            }
+          }
+          is UpdateUiState.Downloading -> {
+            val pct = (updateState.progress * 100f).roundToInt()
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+              Text(
+                "Downloading v${updateState.release.versionName}... $pct%",
+                style = MaterialTheme.typography.bodyMedium,
+              )
+              LinearProgressIndicator(
+                progress = { updateState.progress },
+                modifier = Modifier.fillMaxWidth().height(6.dp),
+              )
+            }
+          }
+          is UpdateUiState.ReadyToInstall -> {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+              if (updateState.needsPermissionHint) {
+                Text(
+                  "Allow \"Install unknown apps\" for CalTrack in Android Settings, then tap Install.",
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+              Button(
+                onClick = onDownloadAndInstallUpdate,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+              ) {
+                Text("Install v${updateState.release.versionName}")
+              }
+            }
+          }
+          UpdateUiState.Idle, UpdateUiState.Checking -> Unit
         }
       }
 
